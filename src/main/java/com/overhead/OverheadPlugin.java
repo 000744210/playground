@@ -6,6 +6,7 @@ import com.google.inject.Provides;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.*;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -179,6 +180,11 @@ public class OverheadPlugin extends Plugin
 						ImageUtil.loadImageResource(getClass(), "/big/Ultimate_Strength.png"),
 						ImageUtil.loadImageResource(getClass(), "/medium/Ultimate_Strength.png"),
 						ImageUtil.loadImageResource(getClass(), "/small/Ultimate_Strength.png")
+				}),
+				Map.entry(Prayer.ZEAL, new BufferedImage[]{
+						ImageUtil.loadImageResource(getClass(), "/big/Zeal.png"),
+						ImageUtil.loadImageResource(getClass(), "/medium/Zeal.png"),
+						ImageUtil.loadImageResource(getClass(), "/small/Zeal.png")
 				})
 		);
 		prayerNames = Map.ofEntries(
@@ -206,7 +212,8 @@ public class OverheadPlugin extends Plugin
 				Map.entry("steel skin", Prayer.STEEL_SKIN),
 				Map.entry("superhuman strength", Prayer.SUPERHUMAN_STRENGTH),
 				Map.entry("thick skin", Prayer.THICK_SKIN),
-				Map.entry("ultimate strength", Prayer.THICK_SKIN)
+				Map.entry("ultimate strength", Prayer.THICK_SKIN),
+				Map.entry("zeal", Prayer.ZEAL)
 		);
 		updatePrayersToFilter();
 		overlayManager.add(overlay);
@@ -263,45 +270,55 @@ public class OverheadPlugin extends Plugin
 	public void onGameTick(GameTick event){
 		List<Prayer> tempActivePrayers = new ArrayList<>();
 		// Deadeye/Mytic Might/Eagle Eye/Mistic Vigour is not supported by isPrayerActive, so I have to manually do this to check.
-		boolean deadeyeUnlocked = client.getVarbitValue(Varbits.PRAYER_DEADEYE_UNLOCKED) == 1;
-
-		boolean rangedPrayerActive = client.getVarbitValue(Varbits.PRAYER_EAGLE_EYE) == 1;
+		boolean rangedPrayerActive =
+				client.getVarbitValue(VarbitID.PRAYER_EAGLEEYE) == 1
+						|| client.getVarbitValue(VarbitID.PRAYER_DEADEYE) == 1;
 
 		if (rangedPrayerActive)
 		{
-			if (deadeyeUnlocked)
-			{
-				// it's Deadeye
-				tempActivePrayers.add(Prayer.DEADEYE);
-			}
-			else
-			{
-				tempActivePrayers.add(Prayer.EAGLE_EYE);
-			}
+			boolean useDeadeye =
+					client.getVarbitValue(VarbitID.PRAYER_DEADEYE_UNLOCKED) != 0
+							&& client.getVarbitValue(VarbitID.BR_INGAME) == 0;
+
+			tempActivePrayers.add(useDeadeye ? Prayer.DEADEYE : Prayer.EAGLE_EYE);
 		}
 
-		boolean vigourUnlocked = client.getVarbitValue(Varbits.PRAYER_MYSTIC_VIGOUR_UNLOCKED) == 1;
 
-		boolean magePrayerActive = client.getVarbitValue(Varbits.PRAYER_MYSTIC_VIGOUR) == 1;
+		boolean magePrayerActive =
+				client.getVarbitValue(VarbitID.PRAYER_MYSTICMIGHT) == 1
+						|| client.getVarbitValue(VarbitID.PRAYER_MYSTICVIGOUR) == 1;
 
 		if (magePrayerActive)
 		{
-			if (vigourUnlocked)
-			{
-				// it's MYSTIC VIGOUR
-				tempActivePrayers.add(Prayer.MYSTIC_VIGOUR);
-			}
-			else
-			{
-				tempActivePrayers.add(Prayer.MYSTIC_MIGHT);
-			}
+			boolean useVigour =
+					client.getVarbitValue(VarbitID.PRAYER_MYSTIC_VIGOUR_UNLOCKED) != 0
+							&& client.getVarbitValue(VarbitID.BR_INGAME) == 0;
+
+			tempActivePrayers.add(useVigour ? Prayer.MYSTIC_VIGOUR : Prayer.MYSTIC_MIGHT);
 		}
+
+		boolean meleePrayerActive =
+				client.getVarbitValue(VarbitID.PRAYER_PIETY) == 1
+						|| client.getVarbitValue(VarbitID.PRAYER_ZEAL) == 1;
+
+		if (meleePrayerActive)
+		{
+			boolean useZeal =
+					client.getVarbitValue(VarbitID.PRAYER_ZEAL_UNLOCKED) != 0
+							|| client.getVarbitValue(VarbitID.BR_INGAME) != 0;
+
+			tempActivePrayers.add(useZeal ? Prayer.ZEAL : Prayer.PIETY);
+		}
+
 
 		for(Prayer p : prayersToCheck){
 			if(client.isPrayerActive(p) && !prayersToFilter.contains(p)){
 				tempActivePrayers.add(p);
 			}
 		}
+
+
+
 		var deletingActivePrayers = activePrayers;
 		activePrayers = tempActivePrayers;
 		deletingActivePrayers.clear();
