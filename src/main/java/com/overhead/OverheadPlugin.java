@@ -229,7 +229,7 @@ public class OverheadPlugin extends Plugin
 	private final Prayer[] prayersToCheck = new Prayer[]{
 			Prayer.AUGURY,Prayer.BURST_OF_STRENGTH,Prayer.CHIVALRY,Prayer.CLARITY_OF_THOUGHT,
 			Prayer.IMPROVED_REFLEXES,Prayer.INCREDIBLE_REFLEXES,Prayer.MYSTIC_LORE,
-			Prayer.MYSTIC_WILL,Prayer.PIETY,Prayer.PRESERVE,Prayer.PROTECT_ITEM,Prayer.RAPID_HEAL,
+			Prayer.MYSTIC_WILL,Prayer.PRESERVE,Prayer.PROTECT_ITEM,Prayer.RAPID_HEAL,
 			Prayer.RAPID_RESTORE,Prayer.RIGOUR,Prayer.ROCK_SKIN,Prayer.SHARP_EYE,Prayer.STEEL_SKIN,
 			Prayer.SUPERHUMAN_STRENGTH,Prayer.THICK_SKIN,Prayer.ULTIMATE_STRENGTH,Prayer.HAWK_EYE
 	};
@@ -269,7 +269,7 @@ public class OverheadPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event){
 		List<Prayer> tempActivePrayers = new ArrayList<>();
-		// Deadeye/Mytic Might/Eagle Eye/Mistic Vigour is not supported by isPrayerActive, so I have to manually do this to check.
+		// Deadeye/Mytic Might/Eagle Eye/Mistic Vigour/Piety/Zeal is not supported by isPrayerActive, so I have to manually do this to check.
 		boolean rangedPrayerActive =
 				client.getVarbitValue(VarbitID.PRAYER_EAGLEEYE) == 1
 						|| client.getVarbitValue(VarbitID.PRAYER_DEADEYE) == 1;
